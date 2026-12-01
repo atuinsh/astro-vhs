@@ -10,3 +10,12 @@ package. The amplification needs `optimizationLevel >= 2`; typedoc never sets it
 defaults to 1, and the patterns are our own config. The fix is minimatch 11, which drops the \
 `matchOne` typedoc 0.28.20 calls, so overriding breaks the docs build.\
 """
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+effectiveUntil = 2027-03-01
+reason = """
+The bug is in `minimatch.escape()`. typedoc is minimatch's only dependent here, and it imports \
+only `Minimatch` and never calls `escape()`. As above, the fix is minimatch 11 (11.0.8), which \
+typedoc 0.28.20 cannot run on.\
+"""
