@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/astro-vhs-icon.png" alt="AstroVHS" width="180" />
+  <img src="./assets/astro-vhs-icon.png" alt="AstroVHS" width="540" />
   <h1>AstroVHS</h1>
 </div>
 
