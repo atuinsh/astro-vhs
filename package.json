@@ -1,14 +1,18 @@
 {
   "name": "@atuin.sh/astro-vhs",
   "version": "0.1.0",
-  "description": "Record VHS tapes into Astro pages",
+  "description": "Astro plugin for rendering charmbracelet/vhs tapes",
   "keywords": [
     "astro",
+    "astro-component",
     "astro-integration",
     "charmbracelet",
+    "documentation",
     "mdx",
+    "screencast",
     "starlight",
     "terminal",
+    "terminal-recording",
     "vhs"
   ],
   "homepage": "https://atuinsh.github.io/astro-vhs/",

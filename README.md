@@ -7,17 +7,27 @@
 [![Node](https://img.shields.io/node/v/@atuin.sh/astro-vhs)](https://nodejs.org/)
 [![License](https://img.shields.io/github/license/atuinsh/astro-vhs)](./LICENSE)
 
-[VHS Tapes](https://github.com/charmbracelet/vhs) in [Astro](https://astro.build/) pages.
+Astro plugin for rendering [`charmbracelet/vhs`](https://github.com/charmbracelet/vhs) tapes. At
+Atuin, we render a ton of terminal output. We love
+[`charmbracelet/vhs`](https://github.com/charmbracelet/vhs) and wanted it in our Starlight docs.
+With this astro integration, that's easy!
 
 ```mdx
 import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
 
-<VHSTape alt="Bad Apple in the terminal">
-  Type "mpv --vo=tct --really-quiet bad-apple.webm" Enter Sleep 6.5s Type "q"
+<VHSTape alt="Searching shell history with Atuin">
+  Type "atuin search -i" Enter Sleep 1s Type "git push" Sleep 2s Up Sleep 1s Up Sleep 1.5s Escape
+  Sleep 500ms
 </VHSTape>
 ```
 
-![Bad Apple in the terminal](./assets/demo.gif)
+![Searching shell history with Atuin](./assets/demo.gif)
+
+### Standout Features
+
+- You get to write [`.tape`](https://github.com/charmbracelet/vhs) files right in your docs.
+- Solid performance—dev builds are cached and instant.
+- Custom theming support
 
 ## Quick Start
 
@@ -26,6 +36,8 @@ First, install the library in your project:
 ```bash
 npm i --save @atuin.sh/astro-vhs
 ```
+
+(or, you know—[`bun`](https://bun.com/), [`pnpm`](https://pnpm.io/), [`yarn`](https://yarnpkg.com/))
 
 Then, add the plugin in your `astro.config.mjs`:
 
