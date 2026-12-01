@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "singleQuote": true,
+  "semi": false,
+  "printWidth": 100,
+  "sortImports": {},
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    // A formatter joins a tape's lines into one, which changes the recording the tape names.
+    "**/*.mdx"
+  ]
+}

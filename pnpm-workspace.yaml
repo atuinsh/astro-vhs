@@ -1,0 +1,13 @@
+# The package is the root; its docs site builds against it from here.
+packages:
+  - .
+  - docs
+
+# Only install versions at least 3 days old: most malicious releases are pulled within hours.
+minimumReleaseAge: 4320
+
+# Fail when a release is published with less trust than earlier ones (e.g. a token upload after
+# trusted publishing), the usual shape of an account-takeover release.
+trustPolicy: no-downgrade
+# Already pnpm 12's default; stated so the whole supply-chain policy is in one place.
+blockExoticSubdeps: true

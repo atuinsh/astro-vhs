@@ -1,0 +1,5 @@
+node_modules/
+# Types `astro check` generates.
+.astro/
+# Built sites.
+dist/

@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/knip/schema.json",
+  // VHS is the system tool recordings are made with, which a site installs itself.
+  "ignoreBinaries": ["vhs"],
+  "ignoreDependencies": [
+    // Peers the site provides: Astro compiles `VHSTape.astro`, and the package imports only its
+    // types; `@astrojs/markdown-remark` is the processor that runs the remark plugin.
+    "astro",
+    "@astrojs/markdown-remark",
+  ],
+}

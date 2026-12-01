@@ -1,0 +1,5 @@
+# oxfmt has no Astro support, so Prettier formats `.astro` files alone, with oxfmt's options.
+plugins: [prettier-plugin-astro]
+singleQuote: true
+semi: false
+printWidth: 100

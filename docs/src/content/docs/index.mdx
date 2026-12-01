@@ -1,0 +1,84 @@
+---
+title: astro-vhs
+description: Terminal recordings in Astro pages, from VHS tapes written inline in MDX.
+---
+
+import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
+
+astro-vhs records terminal sessions into Astro pages. You write a
+[VHS](https://github.com/charmbracelet/vhs) tape and the build records it into a
+video:
+
+```mdx
+import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
+
+<VHSTape alt="Greeting from a shell">
+  Type "echo 'Hello from VHS'"
+  Sleep 500ms
+  Enter
+  Sleep 2s
+</VHSTape>
+```
+
+<VHSTape alt="Greeting from a shell">
+  Type "echo 'Hello from VHS'"
+  Sleep 500ms
+  Enter Sleep 2s
+</VHSTape>
+
+## Setup
+
+The site needs `@astrojs/mdx` (Starlight includes it) and the `unified` processor from
+`@astrojs/markdown-remark`. Astro's default processor skips remark plugins. Of course,
+[VHS](https://github.com/charmbracelet/vhs) also needs to be installed.
+
+```js
+// astro.config.mjs
+import { unified } from '@astrojs/markdown-remark'
+import vhs from '@atuin.sh/astro-vhs'
+import { defineConfig } from 'astro/config'
+
+export default defineConfig({
+  markdown: { processor: unified() },
+  integrations: [
+    vhs({
+      theme: { light: 'Catppuccin Latte', dark: 'Catppuccin Mocha' },
+      settings: { FontSize: 28, Width: 1200, Height: 400 },
+    }),
+  ],
+})
+```
+
+## Writing tapes
+
+A tape is any VHS tape, minus `Output` and `Set Theme`, which the integration owns. It fits between
+the tags on one line, or starts on the line after the opening tag; MDX won't read one that wraps
+from it. Indent it however the page reads best:
+
+```mdx
+<VHSTape alt="Counting to three" caption="A tape over several lines.">
+  Type "seq 3"
+  Sleep 500ms
+  Enter
+  Sleep 2s
+</VHSTape>
+```
+
+<VHSTape alt="Counting to three" caption="A tape over several lines.">
+  Type "seq 3"
+  Sleep 500ms
+  Enter
+  Sleep 2s
+</VHSTape>
+
+`alt` describes the recording for readers who can't see it, and `caption` goes under it.
+
+MDX parses the tape as Markdown before the integration reads it from the source, so a tape that
+types a `{` or a `<tag>` has to be a template literal:
+
+```mdx
+<VHSTape alt="Printing JSON">{`
+  Type "echo '{\"ok\": true}'"
+  Enter
+`}</VHSTape>
+```

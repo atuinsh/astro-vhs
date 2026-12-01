@@ -1,0 +1,44 @@
+{
+  "compilerOptions": {
+    "target": "es2025",
+    "lib": [
+      "es2025",
+      "esnext.disposable",
+      "esnext.temporal",
+      "esnext.error",
+      "esnext.collection",
+      "esnext.typedarrays",
+      // `playback.ts` runs in the reader's browser.
+      "dom",
+      "dom.iterable"
+    ],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "noEmit": true,
+    // Relative imports name their `.ts` files, so Node runs as written any file it reaches.
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
+    "types": ["node", "astro/client"],
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noImplicitReturns": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "noUncheckedSideEffectImports": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    // Every export states its type, so each file's declarations follow from that file alone.
+    "isolatedDeclarations": true,
+    "declaration": true
+  },
+  "include": ["src"]
+}

@@ -1,0 +1,106 @@
+---
+import { ShownRecording, UnprocessedTapeElementError } from './recording.ts'
+
+interface Props {
+  /** What the recording shows, for readers who can't see it. */
+  alt: string
+  /** The tape, if passed as a prop rather than children in MDX. */
+  tape?: string
+  /** Serialized recordings injected by the remark plugin. */
+  recordings?: string
+  /** A caption under the recording. */
+  caption?: string
+}
+
+const { alt, recordings: rawRecordings, caption } = Astro.props
+
+if (rawRecordings === undefined) {
+  throw new UnprocessedTapeElementError(alt)
+}
+
+const recordings = ShownRecording.parseAll(rawRecordings)
+---
+
+<figure class="vhs-tape">
+  {recordings.map(({ variant, ready, poster, sources, width, height }) =>
+    ready ? (
+      <video
+        data-vhs-variant={variant}
+        aria-label={alt}
+        poster={poster}
+        width={width}
+        height={height}
+        preload="none"
+        muted
+        loop
+        playsinline
+        controls
+      >
+        {sources.map(({ src, type }) => (
+          <source src={src} type={type} />
+        ))}
+      </video>
+    ) : (
+      <div
+        data-vhs-variant={variant}
+        class="vhs-tape__recording"
+        style={`aspect-ratio: ${width} / ${height}`}
+      >
+        Recording “{alt}” with VHS. Reload once it's done.
+      </div>
+    ),
+  )}
+  {caption !== undefined && <figcaption>{caption}</figcaption>}
+</figure>
+
+<script>
+  import { Autoplay } from './autoplay.ts'
+
+  Autoplay.start(document.querySelectorAll<HTMLVideoElement>('video[data-vhs-variant]'))
+</script>
+
+<style>
+  /* A grid, not `display: block` on each video, which would outrank the variants' `display: none`. */
+  .vhs-tape {
+    display: grid;
+  }
+
+  .vhs-tape video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .vhs-tape__recording {
+    display: grid;
+    place-items: center;
+    max-width: 100%;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.875rem;
+    opacity: 0.7;
+    outline: 1px dashed currentColor;
+  }
+
+  :global(:root:is([data-theme='light'], [data-bs-theme='light'], .light))
+    [data-vhs-variant='dark'] {
+    display: none;
+  }
+
+  @media not (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='dark'], [data-bs-theme='dark'], .dark))
+      [data-vhs-variant='dark'] {
+      display: none;
+    }
+  }
+
+  :global(:root:is([data-theme='dark'], [data-bs-theme='dark'], .dark)) [data-vhs-variant='light'] {
+    display: none;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'], [data-bs-theme='light'], .light))
+      [data-vhs-variant='light'] {
+      display: none;
+    }
+  }
+</style>

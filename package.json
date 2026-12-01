@@ -1,0 +1,50 @@
+{
+  "name": "@atuin.sh/astro-vhs",
+  "private": true,
+  "description": "Record VHS tapes into Astro pages",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./VHSTape.astro": "./src/VHSTape.astro"
+  },
+  "scripts": {
+    "typecheck": "astro check",
+    "lint": "oxlint --type-aware src",
+    "fmt": "oxfmt && prettier --write '**/*.astro'",
+    "fmt:check": "oxfmt --check && prettier --check '**/*.astro'",
+    "knip": "knip && knip --production --strict --workspace ."
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^26.6.3",
+    "astro": "^7.4.8",
+    "knip": "^6.48.0",
+    "mdast-util-mdx-expression": "^2.0.1",
+    "mdast-util-mdx-jsx": "^3.2.0",
+    "oxfmt": "^0.70.0",
+    "oxlint": "^1.95.0",
+    "oxlint-tsgolint": "^7.0.2008",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "typescript": "^6.0.3",
+    "vfile": "^6.0.3",
+    "vite": "^8.3.1"
+  },
+  "peerDependencies": {
+    "@astrojs/markdown-remark": "^7.3.0",
+    "astro": "^7.4.8"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.6.0",
+      "onFail": "download"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "26.12.1",
+      "onFail": "download"
+    }
+  }
+}
