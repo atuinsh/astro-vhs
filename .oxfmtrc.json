@@ -4,9 +4,5 @@
   "semi": false,
   "printWidth": 100,
   "sortImports": {},
-  "ignorePatterns": [
-    "pnpm-lock.yaml",
-    // A formatter joins a tape's lines into one, which changes the recording the tape names.
-    "**/*.mdx"
-  ]
+  "ignorePatterns": ["pnpm-lock.yaml", "**/*.mdx"]
 }

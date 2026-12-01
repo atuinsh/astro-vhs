@@ -2,10 +2,7 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node", "jsdoc"],
   "options": { "typeAware": true, "reportUnusedDisableDirectives": "error" },
-  // Oxlint has no built-in node_modules skip; without this it lints every dependency.
   "ignorePatterns": ["**/node_modules/**"],
-  // Every category, nursery included. A rule that does not fit is turned off below with its reason;
-  // one that fits with other options is configured below.
   "categories": {
     "correctness": "error",
     "suspicious": "error",
@@ -16,72 +13,40 @@
     "nursery": "error"
   },
   "rules": {
-    // Flags `TODO(owner): ...`, the convention for owned debt.
     "eslint/no-warning-comments": "off",
-    // Demands deep `readonly` on every parameter, which mdast's nodes and the DOM's cannot meet.
     "typescript/prefer-readonly-parameter-types": "off",
-
-    // Exports are named and sit beside what they export; `import/no-default-export` is the half
-    // kept.
     "import/no-named-export": "off",
     "import/prefer-default-export": "off",
     "import/group-exports": "off",
     "import/exports-last": "off",
-    // Type-only imports use `import type` (`typescript/no-import-type-side-effects`) and mixed ones
-    // mark specifiers inline (`typescript/consistent-type-imports`); this rule takes one style only.
     "import/consistent-type-specifier-style": "off",
-    // The package imports its own files relatively; `src/vhs` keeps to itself by the override below.
     "import/no-relative-parent-imports": "off",
-    // The integration runs on Node; an override below denies it where code runs in the browser.
     "import/no-nodejs-modules": "off",
-    // Keys follow meaning (options and VHS's order), not the alphabet.
     "eslint/sort-keys": "off",
-    // oxfmt's `sortImports` owns import order.
     "eslint/sort-imports": "off",
-
-    // `exactOptionalPropertyTypes` makes `undefined` explicit, as an absent tape or digest.
     "eslint/no-undefined": "off",
-    // A ternary computes into a `const`; `eslint/no-nested-ternary` keeps it flat.
     "eslint/no-ternary": "off",
-    // `continue` is a loop body's guard clause.
     "eslint/no-continue": "off",
-    // `typescript/switch-exhaustiveness-check` requires every member instead, and rejects the
-    // `default` that would absorb a new one.
     "eslint/default-case": "off",
-    // Flags exhaustive switches that omit `default`; `tsconfig.json`'s `noImplicitReturns` checks
-    // return paths with full union exhaustiveness.
     "typescript/consistent-return": "off",
-    // TypeScript resolves names, including the browser's and Node's globals.
     "eslint/no-undef": "off",
-    // TypeScript rejects same-namespace redeclarations and allows companion `type` + `const` pairs.
     "eslint/no-redeclare": "off",
-    // `typescript/require-await` replaces it and accepts an `async` function that returns a
-    // promise, which `typescript/promise-function-async` asks for.
     "eslint/require-await": "off",
-    // For runtimes below ES2017-ES2020; the package targets ES2025.
     "oxc/no-async-await": "off",
     "oxc/no-optional-chaining": "off",
     "oxc/no-rest-spread-properties": "off",
-    // A `.then` or `.catch` here defers or reports a call deliberately left running; awaiting it
-    // would serialize the caller.
     "promise/prefer-await-to-then": "off",
     "promise/prefer-await-to-callbacks": "off",
-    // Contradicts `unicorn/prefer-top-level-await`; the package is ESM.
     "node/no-top-level-await": "off",
-    // A docblock is one line unless the signature leaves something out, and TypeScript carries the
-    // types a JSDoc tag would repeat.
     "jsdoc/require-param": "off",
     "jsdoc/require-returns": "off",
     "jsdoc/require-param-type": "off",
     "jsdoc/require-returns-type": "off",
     "jsdoc/require-property-type": "off",
     "jsdoc/require-yields-type": "off",
-
-    // Every `if`, `else`, and loop body takes braces.
     "eslint/curly": ["error", "all"],
     "eslint/func-style": ["error", "declaration", { "allowArrowFunctions": true }],
     "eslint/one-var": ["error", "never"],
-    // A single capital is a type parameter.
     "eslint/id-length": ["error", { "exceptions": ["_"], "exceptionPatterns": ["^[A-Z]$"] }],
     "eslint/no-magic-numbers": [
       "error",
@@ -95,46 +60,33 @@
         "ignoreReadonlyClassProperties": true
       }
     ],
-    // A wrapped comment continues in lowercase.
     "eslint/capitalized-comments": ["error", "always", { "ignoreConsecutiveComments": true }],
     "eslint/complexity": ["error", { "max": 10, "variant": "modified" }],
     "eslint/max-statements": ["error", 15],
     "eslint/class-methods-use-this": ["error", { "ignoreOverrideMethods": true }],
-    // A type-only import couples no code.
     "import/max-dependencies": ["error", { "max": 10, "ignoreTypeImports": true }],
     "eslint/max-depth": ["error", 3],
     "eslint/max-nested-callbacks": ["error", 3],
-    // Options and payloads take one object.
     "eslint/max-params": ["error", { "max": 2 }],
     "eslint/max-lines": ["error", { "max": 900 }],
     "eslint/no-param-reassign": ["error", { "props": true }],
-    // `void promise` marks a promise deliberately left running (`typescript/no-floating-promises`).
     "eslint/no-void": ["error", { "allowAsStatement": true }],
-    // A function declaration hoists, so a helper may sit below its caller.
     "eslint/no-use-before-define": ["error", { "functions": false }],
-    // Node's path helpers import by name: `import { join } from 'node:path'`.
     "unicorn/import-style": [
       "error",
       { "styles": { "node:path": { "named": true, "default": false } } }
     ],
-    // A relative import names its file, `./tape.ts`: Node runs a file as written only when every
-    // file it reaches does.
     "import/extensions": ["error", "always", { "ignorePackages": true, "checkTypeImports": true }],
     "import/no-namespace": "error",
     "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
     "typescript/no-namespace": ["error", { "allowDeclarations": true }],
-    // `#private` marks the rest.
     "typescript/explicit-member-accessibility": ["error", { "accessibility": "no-public" }],
-    // A method signature is checked bivariantly even under `strictFunctionTypes`; a property
-    // signature is not.
     "typescript/method-signature-style": ["error", "property"],
-    // Every named function states its return type; a callback takes its type from where it goes.
     "typescript/explicit-function-return-type": [
       "error",
       { "allowExpressions": true, "allowIIFEs": true }
     ],
     "typescript/consistent-type-imports": ["error", { "fixStyle": "inline-type-imports" }],
-    // An assertion is an unchecked claim: annotate, narrow or parse instead. `as const` stays.
     "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
     "typescript/strict-boolean-expressions": [
       "error",
@@ -172,30 +124,23 @@
     "typescript/no-unnecessary-condition": ["error", { "checkTypePredicates": true }],
     "typescript/consistent-type-definitions": ["error", "interface"],
     "unicorn/switch-case-braces": ["error", "avoid"],
-
-    // A library never prints or exits for its caller.
     "eslint/no-console": "error",
     "unicorn/no-process-exit": "error"
   },
   "overrides": [
     {
-      // Ambient declarations for `declare module` must stay a script, not a module, and a script
-      // can name another file's type only through `import()`.
       "files": ["**/*.d.ts"],
       "rules": { "import/unambiguous": "off", "typescript/consistent-type-imports": "off" }
     },
     {
-      // An Astro component's file is named like the component, as Astro's own are.
       "files": ["**/*.astro"],
       "rules": { "unicorn/filename-case": "off" }
     },
     {
-      // An Astro integration is its package's default export: `import vhs from '@atuin/astro-vhs'`.
       "files": ["src/index.ts"],
       "rules": { "import/no-default-export": "off" }
     },
     {
-      // AST node classes, private helpers, and co-located error classes live in the modules that own them.
       "files": [
         "src/asset-store.ts",
         "src/config.ts",
@@ -225,7 +170,6 @@
       }
     },
     {
-      // Autoplay runs in the reader's browser.
       "files": ["src/autoplay.ts"],
       "rules": { "import/no-nodejs-modules": "error" }
     }

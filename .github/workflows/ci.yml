@@ -37,6 +37,8 @@ jobs:
         run: pnpm lint
       - name: Knip
         run: pnpm knip
+      - name: Build
+        run: pnpm build
 
   # Known vulnerabilities in the locked dependencies. Every run scans, not only one that changes
   # the lockfile, and the weekly schedule runs one while the repo is quiet, so an advisory

@@ -8,7 +8,7 @@
       "esnext.error",
       "esnext.collection",
       "esnext.typedarrays",
-      // `playback.ts` runs in the reader's browser.
+      // `autoplay.ts` runs in the reader's browser.
       "dom",
       "dom.iterable"
     ],

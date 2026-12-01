@@ -2,6 +2,12 @@
   "$schema": "./node_modules/knip/schema.json",
   // VHS is the system tool recordings are made with, which a site installs itself.
   "ignoreBinaries": ["vhs"],
+  "workspaces": {
+    ".": {
+      // `tsdown.config.ts` declares the `.ts` entries; `.astro` is copied verbatim.
+      "entry": ["src/VHSTape.astro!"],
+    },
+  },
   "ignoreDependencies": [
     // Peers the site provides: Astro compiles `VHSTape.astro`, and the package imports only its
     // types; `@astrojs/markdown-remark` is the processor that runs the remark plugin.

@@ -1,5 +1,5 @@
 ---
-import { ShownRecording, UnprocessedTapeElementError } from './recording.ts'
+import { ShownRecording, UnprocessedTapeElementError } from './recording.js'
 
 interface Props {
   /** What the recording shows, for readers who can't see it. */
@@ -54,7 +54,7 @@ const recordings = ShownRecording.parseAll(rawRecordings)
 </figure>
 
 <script>
-  import { Autoplay } from './autoplay.ts'
+  import { Autoplay } from './autoplay.js'
 
   Autoplay.start(document.querySelectorAll<HTMLVideoElement>('video[data-vhs-variant]'))
 </script>

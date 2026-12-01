@@ -1,13 +1,45 @@
 {
   "name": "@atuin.sh/astro-vhs",
-  "private": true,
+  "version": "0.1.0",
   "description": "Record VHS tapes into Astro pages",
+  "keywords": [
+    "astro",
+    "astro-integration",
+    "charmbracelet",
+    "mdx",
+    "starlight",
+    "terminal",
+    "vhs"
+  ],
+  "homepage": "https://atuinsh.github.io/astro-vhs/",
+  "bugs": {
+    "url": "https://github.com/atuinsh/astro-vhs/issues"
+  },
+  "license": "MIT",
+  "author": "Atuin, Inc.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/atuinsh/astro-vhs.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
-    "./VHSTape.astro": "./src/VHSTape.astro"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./VHSTape.astro": "./dist/VHSTape.astro"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
+    "build": "tsdown",
+    "prepublishOnly": "pnpm build",
     "typecheck": "astro check",
     "lint": "oxlint --type-aware src",
     "fmt": "oxfmt && prettier --write '**/*.astro'",
@@ -27,6 +59,7 @@
     "oxlint-tsgolint": "^7.0.2008",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
+    "tsdown": "^0.23.7",
     "typescript": "^6.0.3",
     "vfile": "^6.0.3",
     "vite": "^8.3.1"

@@ -6,11 +6,11 @@
 import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
 
 <VHSTape alt="Bad Apple in the terminal">
-  Type "bapple play --utf8 bapple.bap" Enter Sleep 6.5s Ctrl+C
+  Type "mpv --vo=tct --really-quiet bad-apple.webm" Enter Sleep 6.5s Type "q"
 </VHSTape>
 ```
 
-![Bad Apple in the terminal](./assets/bapple.gif)
+![Bad Apple in the terminal](./assets/demo.gif)
 
 ## Quick Start
 
