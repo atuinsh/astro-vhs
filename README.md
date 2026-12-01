@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="./assets/astro-vhs-icon.png" alt="AstroVHS" width="540" />
   <h1>AstroVHS</h1>
+  <img src="./assets/astro-vhs-icon.png" alt="AstroVHS" width="420" />
 </div>
 
 [![npm](https://img.shields.io/npm/v/@atuin.sh/astro-vhs)](https://www.npmjs.com/package/@atuin.sh/astro-vhs)
