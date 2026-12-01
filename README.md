@@ -1,5 +1,12 @@
 # AstroVHS
 
+[![npm](https://img.shields.io/npm/v/@atuin.sh/astro-vhs)](https://www.npmjs.com/package/@atuin.sh/astro-vhs)
+[![Downloads](https://img.shields.io/npm/dm/@atuin.sh/astro-vhs)](https://www.npmjs.com/package/@atuin.sh/astro-vhs)
+[![CI](https://github.com/atuinsh/astro-vhs/actions/workflows/ci.yml/badge.svg)](https://github.com/atuinsh/astro-vhs/actions/workflows/ci.yml)
+[![Docs](https://github.com/atuinsh/astro-vhs/actions/workflows/docs.yml/badge.svg)](https://atuinsh.github.io/astro-vhs/)
+[![Node](https://img.shields.io/node/v/@atuin.sh/astro-vhs)](https://nodejs.org/)
+[![License](https://img.shields.io/github/license/atuinsh/astro-vhs)](./LICENSE)
+
 [VHS Tapes](https://github.com/charmbracelet/vhs) in [Astro](https://astro.build/) pages.
 
 ```mdx
