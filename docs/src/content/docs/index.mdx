@@ -23,7 +23,8 @@ import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
 <VHSTape alt="Greeting from a shell">
   Type "echo 'Hello from VHS'"
   Sleep 500ms
-  Enter Sleep 2s
+  Enter
+  Sleep 2s
 </VHSTape>
 
 ## Setup
@@ -78,7 +79,7 @@ types a `{` or a `<tag>` has to be a template literal:
 
 ```mdx
 <VHSTape alt="Printing JSON">{`
-  Type "echo '{\"ok\": true}'"
+  Type "echo '{ok: true}'"
   Enter
 `}</VHSTape>
 ```

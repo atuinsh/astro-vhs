@@ -3,12 +3,14 @@
 [VHS Tapes](https://github.com/charmbracelet/vhs) in [Astro](https://astro.build/) pages.
 
 ```mdx
-import VHSTape from '@atuin/astro-vhs/VHSTape.astro'
+import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
 
-<VHSTape alt="Searching history for git pushes">Ctrl+R Type "git push" Sleep 1s Tab</VHSTape>
+<VHSTape alt="Bad Apple in the terminal">
+  Type "bapple play --utf8 bapple.bap" Enter Sleep 6.5s Ctrl+C
+</VHSTape>
 ```
 
-TODO CLAUDE RECORDING HERE
+![Bad Apple in the terminal](./assets/bapple.gif)
 
 ## Quick Start
 
@@ -23,16 +25,15 @@ Then, add the plugin in your `astro.config.mjs`:
 ```js
 // astro.config.mjs
 import { unified } from '@astrojs/markdown-remark'
-import vhs from '@atuin/astro-vhs'
+import vhs from '@atuin.sh/astro-vhs'
+import { defineConfig } from 'astro/config'
 
 export default defineConfig({
   markdown: { processor: unified() },
   integrations: [
     vhs({
-      theme: { light: lightTheme, dark: darkTheme },
+      theme: { light: 'Catppuccin Latte', dark: 'Catppuccin Mocha' },
       settings: { Shell: 'zsh', FontFamily: 'IBM Plex Mono', Width: 1200, Height: 600 },
-      env: { ZDOTDIR: fileURLToPath(new URL('vhs/shell', import.meta.url)) },
-      setup: 'Type `source "$ZDOTDIR/.zshrc" && clear`\nEnter',
     }),
   ],
 })
@@ -41,19 +42,18 @@ export default defineConfig({
 > [!NOTE]
 >
 > This plugin requires `@astrojs/mdx` (included in Starlight) and `@astrojs/markdown-remark`'s
-> `unified` processor.
->
-> These are part of the default Astro config.
+> `unified` processor (Astro's default processor skips remark plugins), plus
+> [VHS](https://github.com/charmbracelet/vhs) installed on `PATH`.
 
 In any `.mdx` file, define your tape:
 
 ```mdx
-<VHSTape alt="Printing JSON">
-    Type "echo '{\"ok\": true}'"
-    Enter
-</VHSTape>
+<VHSTape alt="Printing JSON">{`
+  Type "echo '{ok: true}'"
+  Enter
+`}</VHSTape>
 ```
 
-TODO CLAUDE RECORDING HERE
+![Printing JSON](./assets/quick-start.gif)
 
-For more information, see the [docs page](TODO).
+For more information, see the [docs page](https://atuinsh.github.io/astro-vhs/).

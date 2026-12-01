@@ -35,11 +35,11 @@ export class VhsCli {
     this.#env = env
   }
 
-  /** Whether `vhs` starts at all, asked of the `PATH` once. */
+  /** Whether `vhs` starts at all, using this CLI's environment. */
   async isInstalled(): Promise<boolean> {
-    const child = spawn('vhs', ['--version'], { stdio: 'ignore' })
+    const child = spawn('vhs', ['--version'], { stdio: 'ignore', env: this.#env })
     return once(child, 'close')
-      .then(() => true)
+      .then(() => child.exitCode === 0)
       .catch(() => false)
   }
 

@@ -19,6 +19,11 @@ jobs:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VHS_VERSION: '0.12.1'
+      VHS_SHA256: 'eb33787a5b1cebf91fe0b18bd231e2d71d36c1ff4babd99ddac1a6ab411efd10'
+      TTYD_VERSION: '1.7.7'
+      TTYD_SHA256: '8a217c968aba172e0dbf3f34447218dc015bc4d5e59bf51db2f2cd12b7be4f55'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -29,13 +34,39 @@ jobs:
           cache: true
       - name: Dependencies
         run: pnpm install --frozen-lockfile
-      # Builds from the committed recordings, with no VHS installed: a tape changed without
-      # recording it fails here, naming the tape.
+      - name: Cache VHS recordings
+        uses: actions/cache@v6
+        with:
+          path: docs/node_modules/.astro/vhs
+          key: vhs-${{ runner.os }}-${{ hashFiles('docs/src/**', 'docs/astro.config.mjs', 'src/**') }}
+          restore-keys: |
+            vhs-${{ runner.os }}-
+      - name: Install VHS
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+          curl -fsSL --retry 3 --retry-all-errors -o /tmp/vhs.tar.gz \
+            "https://github.com/charmbracelet/vhs/releases/download/v${VHS_VERSION}/vhs_${VHS_VERSION}_Linux_x86_64.tar.gz"
+          echo "${VHS_SHA256}  /tmp/vhs.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/vhs.tar.gz -C /tmp "vhs_${VHS_VERSION}_Linux_x86_64/vhs"
+          install -m 0755 "/tmp/vhs_${VHS_VERSION}_Linux_x86_64/vhs" "$HOME/.local/bin/vhs"
+
+          curl -fsSL --retry 3 --retry-all-errors -o /tmp/ttyd \
+            "https://github.com/tsl0922/ttyd/releases/download/${TTYD_VERSION}/ttyd.x86_64"
+          echo "${TTYD_SHA256}  /tmp/ttyd" | sha256sum -c -
+          install -m 0755 /tmp/ttyd "$HOME/.local/bin/ttyd"
+
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
       - name: Build
         run: pnpm --dir docs run build
         env:
           SITE: https://${{ github.repository_owner }}.github.io
           BASE: /${{ github.event.repository.name }}
+          VHS_NO_SANDBOX: 'true'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs/dist
