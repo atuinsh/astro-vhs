@@ -1,0 +1,12 @@
+# OSV-Scanner reads this beside `pnpm-lock.yaml`. Each ignore names why it can't be fixed and
+# expires, so CI turns red again for a fresh look.
+
+[[IgnoredVulns]]
+id = "GHSA-g3hv-75wg-m249"
+effectiveUntil = 2027-03-01
+reason = """
+minimatch is only reached through typedoc, which builds the docs site and is not in the published \
+package. The amplification needs `optimizationLevel >= 2`; typedoc never sets it and minimatch \
+defaults to 1, and the patterns are our own config. The fix is minimatch 11, which drops the \
+`matchOne` typedoc 0.28.20 calls, so overriding breaks the docs build.\
+"""

@@ -1,4 +1,4 @@
-# astro-vhs
+# AstroVHS
 
 [VHS Tapes](https://github.com/charmbracelet/vhs) in [Astro](https://astro.build/) pages.
 
