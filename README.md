@@ -1,4 +1,7 @@
-# AstroVHS
+<div align="center">
+  <img src="./assets/astro-vhs-icon.png" alt="AstroVHS" width="180" />
+  <h1>AstroVHS</h1>
+</div>
 
 [![npm](https://img.shields.io/npm/v/@atuin.sh/astro-vhs)](https://www.npmjs.com/package/@atuin.sh/astro-vhs)
 [![Downloads](https://img.shields.io/npm/dm/@atuin.sh/astro-vhs)](https://www.npmjs.com/package/@atuin.sh/astro-vhs)
