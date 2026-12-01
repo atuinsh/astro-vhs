@@ -1,13 +1,12 @@
 ---
-title: astro-vhs
-description: Terminal recordings in Astro pages, from VHS tapes written inline in MDX.
+title: AstroVHS
+description: VHS recordings in Astro pages.
 ---
 
 import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
 
-astro-vhs records terminal sessions into Astro pages. You write a
-[VHS](https://github.com/charmbracelet/vhs) tape and the build records it into a
-video:
+AstroVHS records [VHS](https://github.com/charmbracelet/vhs) tapes into videos embedded in your
+Astro pages:
 
 ```mdx
 import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
@@ -29,12 +28,14 @@ import VHSTape from '@atuin.sh/astro-vhs/VHSTape.astro'
 
 ## Setup
 
-The site needs `@astrojs/mdx` (Starlight includes it) and the `unified` processor from
-`@astrojs/markdown-remark`. Astro's default processor skips remark plugins. Of course,
-[VHS](https://github.com/charmbracelet/vhs) also needs to be installed.
+The site needs [`@astrojs/mdx`](https://docs.astro.build/en/guides/integrations-guide/mdx/)
+([Starlight](https://starlight.astro.build/) includes it) and the `unified` processor from
+[`@astrojs/markdown-remark`](https://www.npmjs.com/package/%40astrojs/markdown-remark). Of course,
+[VHS](https://github.com/charmbracelet/vhs) also needs to be installed on your computer.
 
-```js
-// astro.config.mjs
+Configure your `astro.config.mjs` as follows:
+
+```js title="astro.config.mjs"
 import { unified } from '@astrojs/markdown-remark'
 import vhs from '@atuin.sh/astro-vhs'
 import { defineConfig } from 'astro/config'
@@ -52,9 +53,7 @@ export default defineConfig({
 
 ## Writing tapes
 
-A tape is any VHS tape, minus `Output` and `Set Theme`, which the integration owns. It fits between
-the tags on one line, or starts on the line after the opening tag; MDX won't read one that wraps
-from it. Indent it however the page reads best:
+Simply inline your VHS tapes in your code:
 
 ```mdx
 <VHSTape alt="Counting to three" caption="A tape over several lines.">
@@ -72,14 +71,73 @@ from it. Indent it however the page reads best:
   Sleep 2s
 </VHSTape>
 
-`alt` describes the recording for readers who can't see it, and `caption` goes under it.
+Rendering takes time, please be patient! AstroVHS will cache and memorize your tapes, so that they
+only get re-rendered in-case something changes.
 
-MDX parses the tape as Markdown before the integration reads it from the source, so a tape that
-types a `{` or a `<tag>` has to be a template literal:
+## Options
 
-```mdx
-<VHSTape alt="Printing JSON">{`
-  Type "echo '{ok: true}'"
-  Enter
-`}</VHSTape>
+AstroVHS is relatively customizable, and the main customization point is the `VHSTape` component.
+
+### Props
+
+Some props you might be interested in tweaking are:
+
+| Prop | Description | Example |
+|------|-------------|---------|
+| `alt` | Alternate Text | _Image showing how to use Atuin_ |
+| `caption?` | Caption, always visible under the recording | _Atuin Usage_ |
+| `tape?` | The content of the tape, if not provided as a child. | `Type "seq 3" Sleep 500ms Enter` |
+
+### Global Settings
+
+Additionally, you can customize AstroVHS with global settings in the `vhs` integration plugin:
+
+```js title="astro.config.mjs"
+export default defineConfig({
+  markdown: { processor: unified() },
+  integrations: [
+    vhs({
+      theme: { light: 'Catppuccin Latte', dark: 'Catppuccin Mocha' },
+      settings: { FontSize: 28, Width: 1200, Height: 400 },
+    }),
+  ],
+})
+```
+
+Some useful settings are:
+
+| Setting | Description | Example |
+|---------|-------------|---------|
+| `settings?` | Any VHS `Set` commands you want to prepend, before recording starts. | `settings: { FontSize: 28, TypingSpeed: '50ms' }` |
+| `theme?` | Either a `VHS`-supported theme, or a fully customized theme. | `theme: { light: 'Catppuccin Latte', dark: 'Catppuccin Mocha' }` |
+| `setup?` | VHS commands you want to run before recording starts. | `setup: 'Type "cd $VHS_SCRATCH && clear"\nEnter'` |
+| `teardown?` | VHS commands you want to run after recording ends. | `teardown: 'Type "kill %1"\nEnter'` |
+| `env?` | Any environment variables you want to set. | `env: { NO_COLOR: '1' }` |
+| `formats?` | Which formats you want to record to. | `formats: ['webm']` |
+| `cacheKey?` | A function invoked for each tape to compute the content hash. | `` cacheKey: ({ defaultKey }) => `${defaultKey}:v2` `` |
+
+#### Theming
+
+In `theme`, you can pass any of the themes in
+[`vhs/themes.json`](https://github.com/charmbracelet/vhs/blob/main/themes.json) by name, or you can
+provide a custom theme, which adheres to [`VhsThemeColors`](/api/interfaces/vhsthemecolors/).
+
+#### Caching
+
+By default, AstroVHS caches your tapes based on the props passed to `<VHSTape />`. This means that
+if a tape relies on an external command or an external file (think `.bashrc` or the like), then
+AstroVHS will re-use the old version.
+
+You can customize his behavior by tweaking the cache key function. For example, you can make it
+read the `mtime` of your `.bashrc`:
+
+```ts
+import { stat } from 'node:fs/promises'
+
+vhs({
+  cacheKey: async ({ defaultKey }) => {
+    const { mtimeMs } = await stat(new URL('vhs/.bashrc', import.meta.url))
+    return `${defaultKey}:${mtimeMs}`
+  },
+})
 ```

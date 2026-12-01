@@ -2,6 +2,7 @@ import { unified } from '@astrojs/markdown-remark'
 import starlight from '@astrojs/starlight'
 import vhs from '@atuin.sh/astro-vhs'
 import { defineConfig } from 'astro/config'
+import starlightTypeDoc, { typeDocSidebarGroup } from 'starlight-typedoc'
 
 export default defineConfig({
   // GitHub Pages serves the site under `https://<owner>.github.io/<repo>/`, which the Pages
@@ -12,9 +13,17 @@ export default defineConfig({
   markdown: { processor: unified() },
   integrations: [
     starlight({
-      title: 'astro-vhs',
-      // One page has nothing to search.
+      title: 'AstroVHS',
       pagefind: false,
+      pagination: false,
+      plugins: [
+        starlightTypeDoc({
+          entryPoints: ['../src/index.ts'],
+          tsconfig: '../tsconfig.json',
+          sidebar: { label: 'Reference' },
+        }),
+      ],
+      sidebar: ['index', typeDocSidebarGroup],
     }),
     vhs({
       theme: { light: 'Catppuccin Latte', dark: 'Catppuccin Mocha' },

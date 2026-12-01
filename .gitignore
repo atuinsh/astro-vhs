@@ -3,3 +3,5 @@ node_modules/
 .astro/
 # Built sites.
 dist/
+# The API reference starlight-typedoc generates on every docs build.
+docs/src/content/docs/api/
