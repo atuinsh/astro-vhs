@@ -11,3 +11,12 @@ minimumReleaseAge: 4320
 trustPolicy: no-downgrade
 # Already pnpm 12's default; stated so the whole supply-chain policy is in one place.
 blockExoticSubdeps: true
+
+# typedoc 0.28.20 asks for minimatch 10, which GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4 affect;
+# both are fixed only in 11. minimatch 11 dropped the `matchOne` typedoc calls, which the patch
+# swaps for `match`.
+# TODO(markovejnovic): drop both once typedoc depends on minimatch 11 (TypeStrong/typedoc#3150).
+overrides:
+  typedoc>minimatch: ^11.0.8
+patchedDependencies:
+  typedoc@0.28.20: patches/typedoc@0.28.20.patch

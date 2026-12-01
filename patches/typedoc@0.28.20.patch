@@ -1,0 +1,20 @@
+diff --git a/dist/node-utils.js b/dist/node-utils.js
+index b0b2c73d1e738ef542382ac61fa5aecd20469c3b315018ca2962ec452485fc93..770dcb9a4ac55bea88cd90f30f2df386857915058409a9444b23ef821f38257d 100644
+--- a/dist/node-utils.js
++++ b/dist/node-utils.js
+@@ -325,12 +325,9 @@ function glob(pattern, root, options = {}) {
+       if (childPath[childPath.length - 1] === "node_modules" && !shouldIncludeNodeModules) {
+         return false;
+       }
+-      return mini.set.some((row) => mini.matchOne(
+-        childPath,
+-        row,
+-        /* partial */
+-        true
+-      ));
++      // minimatch 11 dropped `matchOne`. `match` with `partial` tests each row the same way and
++      // only flips the result for a negated pattern, which `!== mini.negate` undoes.
++      return mini.match(childPath.join("/"), true) !== mini.negate;
+     },
+     matchDirectories: options.includeDirectories,
+     followSymlinks: options.followSymlinks
