@@ -50,6 +50,9 @@
     "fmt:check": "oxfmt --check && prettier --check '**/*.astro'",
     "knip": "knip && knip --production --strict --workspace ."
   },
+  "dependencies": {
+    "p-limit": "^7.3.3"
+  },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/mdast": "^4.0.4",

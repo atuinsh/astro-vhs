@@ -2,6 +2,8 @@ import { access, mkdir, mkdtempDisposable, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 
+import pLimit, { type LimitFunction } from 'p-limit'
+
 import { VhsConfig } from './config.ts'
 import { Recording, ShownRecording, type Variant } from './recording.ts'
 import { type VhsArgs, type VhsCli, VhsError } from './vhs/index.ts'
@@ -60,7 +62,7 @@ export class RecordingFailedError extends RecorderError {
   }
 }
 
-/** Records tapes for pages, reusing earlier recordings and serializing `vhs` invocations. */
+/** Records tapes for pages, reusing earlier recordings and capping how many `vhs` runs at once. */
 export class Recorder {
   /** Tells the recorded shell whether its terminal is light or dark via `COLORFGBG`. */
   static readonly #VARIANT_ENV: Readonly<Record<Variant, Readonly<Record<string, string>>>> = {
@@ -83,10 +85,10 @@ export class Recorder {
   readonly #failures = new Map<string, Error>()
   /** MDX file paths waiting on each background recording, by name. */
   readonly #waiters = new Map<string, Set<string>>()
+  /** Runs `vhs`, and so a browser, at most `concurrency` at a time. */
+  readonly #limit: LimitFunction
   /** Cached result of checking whether `vhs` is on `PATH`. */
   #installed: Promise<boolean> | undefined
-  /** Settles once the latest `vhs` process has, so only one browser runs at a time. */
-  #queue: Promise<unknown> = Promise.resolve()
 
   constructor({
     config,
@@ -103,6 +105,7 @@ export class Recorder {
     this.#vhs = vhs
     this.#background = background
     this.#onSettled = onSettled
+    this.#limit = pLimit(config.concurrency)
   }
 
   /** Records a tape in every variant. `alt` says what it shows, and names it in errors. */
@@ -273,12 +276,11 @@ export class Recorder {
     return this.#installed
   }
 
-  /** Runs VHS serially for `recording`, naming its tape when VHS fails. */
+  /** Runs VHS for `recording` once a slot is free, naming its tape when VHS fails. */
   async #runVhs(recording: Recording, args: VhsArgs): Promise<void> {
-    const pending = this.#queue.then(async () => this.#invokeVhs(recording, args))
-    this.#queue = Promise.allSettled([pending])
-
-    return pending
+    // Never nested: `#makeOnce` retries only after the first run has given its slot back, and a
+    // limited call waiting on its own limiter would deadlock.
+    return this.#limit(async () => this.#invokeVhs(recording, args))
   }
 
   async #invokeVhs(recording: Recording, args: VhsArgs): Promise<void> {

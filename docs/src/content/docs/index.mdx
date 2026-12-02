@@ -115,6 +115,7 @@ Some useful settings are:
 | `env?` | Any environment variables you want to set. | `env: { NO_COLOR: '1' }` |
 | `formats?` | Which formats you want to record to. | `formats: ['webm']` |
 | `cacheKey?` | A function invoked for each tape to compute the content hash. | `` cacheKey: ({ defaultKey }) => `${defaultKey}:v2` `` |
+| `concurrency?` | How many recordings run at once; a quarter of your cores by default. Use `1` if tapes share a port, socket or file outside `$VHS_SCRATCH`. | `concurrency: 2` |
 
 #### Theming
 

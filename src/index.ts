@@ -8,7 +8,12 @@ import { Recorder } from './recorder.ts'
 import { VhsTapeElement } from './remark.ts'
 import { VhsCli } from './vhs/index.ts'
 
-export { DisallowedTapeDirectiveError, type ThemeOption, type VhsOptions } from './config.ts'
+export {
+  DisallowedTapeDirectiveError,
+  InvalidConcurrencyError,
+  type ThemeOption,
+  type VhsOptions,
+} from './config.ts'
 export {
   MissingRecordingOutputsError,
   RecorderError,

@@ -112,10 +112,17 @@ export class VhsTapeElement {
       const source = String(file.value)
       const importer = file.path === '' ? undefined : file.path
 
-      for (const element of VhsTapeElement.findAll(tree)) {
-        // Sequential per file so recordings resolve in page order while multiple files run together.
-        // oxlint-disable-next-line eslint/no-await-in-loop
-        await element.resolveRecordings({ source, recorder, importer })
+      const settled = await Promise.allSettled(
+        VhsTapeElement.findAll(tree).map(async (element) =>
+          element.resolveRecordings({ source, recorder, importer }),
+        ),
+      )
+
+      // Every tape settles first, so the rest still get recorded and the page reports its first
+      // failing tape rather than whichever failed soonest.
+      const failure = settled.find((result) => result.status === 'rejected')
+      if (failure !== undefined) {
+        throw failure.reason
       }
     }
 

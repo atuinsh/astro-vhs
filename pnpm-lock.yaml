@@ -175,6 +175,9 @@ importers:
       '@astrojs/markdown-remark':
         specifier: ^7.3.0
         version: 7.3.10
+      p-limit:
+        specifier: ^7.3.3
+        version: 7.3.3
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.12

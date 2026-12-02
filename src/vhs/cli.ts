@@ -27,7 +27,7 @@ export class VhsError extends Error {
   }
 }
 
-/** The `vhs` command, run one recording at a time, as each run starts a browser. */
+/** The `vhs` command, each run of which starts a browser of its own. */
 export class VhsCli {
   readonly #env: Readonly<Record<string, string | undefined>>
 
