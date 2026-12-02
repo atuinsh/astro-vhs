@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 import type { Plugin } from 'vite'
@@ -39,6 +40,12 @@ export interface VhsOptions {
    * CLI version or external rc files), or return a custom key to override it.
    */
   cacheKey?: CacheKeyFn
+  /**
+   * How many recordings run at once. Defaults to a quarter of the machine's cores, at least `1`.
+   *
+   * Set `1` when tapes share state outside `$VHS_SCRATCH`, such as a fixed port or tmux socket.
+   */
+  concurrency?: number
 }
 
 /** The site the options resolve against, as Astro's config has it. */
@@ -67,8 +74,26 @@ export class DisallowedTapeDirectiveError extends Error {
   }
 }
 
+/** Thrown when the `concurrency` option is not a whole number of at least 1. */
+export class InvalidConcurrencyError extends Error {
+  readonly concurrency: number
+
+  constructor(concurrency: number) {
+    super(`\`concurrency\` takes a whole number of recordings, 1 or more, not ${concurrency}.`)
+
+    this.name = 'InvalidConcurrencyError'
+    this.concurrency = concurrency
+  }
+}
+
 /** The integration's options, resolved against the site, with `setup` and `teardown` parsed. */
 export class VhsConfig {
+  /**
+   * Cores per recording by default. Each runs a browser, a shell and ffmpeg; on 18 cores, 8 at
+   * once recorded the same as 1, while at 16 typing raced the shell's prompt.
+   */
+  static readonly #CORES_PER_RECORDING = 4
+
   readonly settings: Readonly<Record<string, VhsSetting>>
   readonly variants: readonly ThemeVariant[]
   readonly setup: Tape | undefined
@@ -77,6 +102,7 @@ export class VhsConfig {
   readonly assets: AssetStore
   readonly formats: readonly VideoFormat[]
   readonly cacheKey: CacheKeyFn | undefined
+  readonly concurrency: number
 
   private constructor({
     settings,
@@ -87,6 +113,7 @@ export class VhsConfig {
     assets,
     formats,
     cacheKey,
+    concurrency,
   }: {
     settings: Readonly<Record<string, VhsSetting>>
     variants: readonly ThemeVariant[]
@@ -96,6 +123,7 @@ export class VhsConfig {
     assets: AssetStore
     formats: readonly VideoFormat[]
     cacheKey: CacheKeyFn | undefined
+    concurrency: number
   }) {
     this.settings = settings
     this.variants = variants
@@ -105,6 +133,7 @@ export class VhsConfig {
     this.assets = assets
     this.formats = formats
     this.cacheKey = cacheKey
+    this.concurrency = concurrency
   }
 
   /** Fills in `options`' defaults against `site`, refusing a setup or teardown VHS can't run. */
@@ -117,7 +146,15 @@ export class VhsConfig {
       env = {},
       formats = ['webm', 'mp4'],
       cacheKey,
+      concurrency = Math.max(
+        1,
+        Math.floor(availableParallelism() / VhsConfig.#CORES_PER_RECORDING),
+      ),
     } = options
+
+    if (!Number.isInteger(concurrency) || concurrency < 1) {
+      throw new InvalidConcurrencyError(concurrency)
+    }
 
     const trimmedAssets = site.build.assets.replaceAll(/^\/+|\/+$/gu, '')
     const assets = new AssetStore({
@@ -145,6 +182,7 @@ export class VhsConfig {
       assets,
       formats,
       cacheKey,
+      concurrency,
     })
   }
 
