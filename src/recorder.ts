@@ -1,4 +1,4 @@
-import { access, mkdir, mkdtempDisposable, writeFile } from 'node:fs/promises'
+import { access, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 
@@ -50,7 +50,7 @@ export class MissingRecordingOutputsError extends RecorderError {
 /** Thrown when `vhs` fails while recording a tape. */
 export class RecordingFailedError extends RecorderError {
   constructor({ alt, cause }: { alt: string; cause: unknown }) {
-    const detail = Error.isError(cause) ? cause.message : String(cause)
+    const detail = cause instanceof Error ? cause.message : String(cause)
 
     super({
       alt,
@@ -59,6 +59,25 @@ export class RecordingFailedError extends RecorderError {
     })
 
     this.name = 'RecordingFailedError'
+  }
+}
+
+/** A fresh directory under the OS's temp dir, removed with its contents when disposed. */
+class TempDir implements AsyncDisposable {
+  readonly path: string
+
+  private constructor(path: string) {
+    this.path = path
+  }
+
+  /** Makes a directory whose name starts with `prefix`. */
+  static async create(prefix: string): Promise<TempDir> {
+    const path = await mkdtemp(join(tmpdir(), prefix))
+    return new TempDir(path)
+  }
+
+  async [Symbol.asyncDispose](): Promise<void> {
+    await rm(this.path, { recursive: true, force: true })
   }
 }
 
@@ -184,7 +203,8 @@ export class Recorder {
 
   #recordInBackground(recording: Recording, importer: string | undefined): void {
     if (importer !== undefined) {
-      this.#waiters.getOrInsertComputed(recording.name, () => new Set()).add(importer)
+      const waiting = this.#waiters.get(recording.name) ?? new Set<string>()
+      this.#waiters.set(recording.name, waiting.add(importer))
     }
 
     if (this.#inFlight.has(recording.name)) {
@@ -193,9 +213,10 @@ export class Recorder {
 
     void this.#ensure(recording)
       .catch((error: unknown) => {
-        const failure = Error.isError(error)
-          ? error
-          : new RecordingFailedError({ alt: recording.alt, cause: error })
+        const failure =
+          error instanceof Error
+            ? error
+            : new RecordingFailedError({ alt: recording.alt, cause: error })
 
         this.#failures.set(recording.name, failure)
       })
@@ -219,7 +240,10 @@ export class Recorder {
       return
     }
 
-    await this.#inFlight.getOrInsertComputed(recording.name, async () => this.#makeOnce(recording))
+    // Read and stored with no `await` between, so two pages asking at once share one run.
+    const run = this.#inFlight.get(recording.name) ?? this.#makeOnce(recording)
+    this.#inFlight.set(recording.name, run)
+    await run
   }
 
   async #makeOnce(recording: Recording): Promise<void> {
@@ -241,7 +265,7 @@ export class Recorder {
       throw new VhsNotInstalledError(recording.alt)
     }
 
-    await using work = await mkdtempDisposable(join(tmpdir(), 'astro-vhs-'))
+    await using work = await TempDir.create('astro-vhs-')
     const scratch = join(work.path, 'scratch')
     await mkdir(scratch)
 

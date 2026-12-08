@@ -145,7 +145,7 @@ export class AssetStore {
     const entries = await readdir(dist, { recursive: true, withFileTypes: true })
     const extensions = Object.keys(RECORDING_MEDIA_TYPES).join('|')
     const pattern = new RegExp(
-      `["'=]${RegExp.escape(this.#assetsUrl)}(?<file>[0-9a-f]+\\.(?:${extensions}))(?=["'\\s>])`,
+      `["'=]${escapeRegExp(this.#assetsUrl)}(?<file>[0-9a-f]+\\.(?:${extensions}))(?=["'\\s>])`,
       'gu',
     )
 
@@ -193,4 +193,9 @@ export class AssetStore {
       throw error
     }
   }
+}
+
+/** Escapes `text` to match itself in a `u` pattern, outside a character class. */
+function escapeRegExp(text: string): string {
+  return text.replaceAll(/[$()*+.?[\\\]^{|}]/gu, String.raw`\$&`)
 }
