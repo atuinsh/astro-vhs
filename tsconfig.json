@@ -1,10 +1,10 @@
 {
   "compilerOptions": {
-    "target": "es2025",
+    "target": "es2024",
     "lib": [
-      "es2025",
-      "esnext.disposable",
-      "esnext.error",
+      "es2024",
+      "es2025.collection",
+      "es2025.iterator",
       // `autoplay.ts` runs in the reader's browser.
       "dom",
       "dom.iterable"

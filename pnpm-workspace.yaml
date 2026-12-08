@@ -18,5 +18,9 @@ blockExoticSubdeps: true
 # TODO(markovejnovic): drop both once typedoc depends on minimatch 11 (TypeStrong/typedoc#3150).
 overrides:
   typedoc>minimatch: ^11.0.8
+  # @types/node 22 pins undici-types 6.21.0, published without the provenance 6.19.2 had, so
+  # trustPolicy refuses it; 6.24.0 onward is trusted again.
+  # TODO(markovejnovic): drop once Node 22 is no longer supported.
+  '@types/node>undici-types': ^6.29.2
 patchedDependencies:
   typedoc@0.28.20: patches/typedoc@0.28.20.patch
