@@ -184,7 +184,8 @@ export class Recorder {
 
   #recordInBackground(recording: Recording, importer: string | undefined): void {
     if (importer !== undefined) {
-      this.#waiters.getOrInsertComputed(recording.name, () => new Set()).add(importer)
+      const waiting = this.#waiters.get(recording.name) ?? new Set<string>()
+      this.#waiters.set(recording.name, waiting.add(importer))
     }
 
     if (this.#inFlight.has(recording.name)) {
@@ -219,7 +220,10 @@ export class Recorder {
       return
     }
 
-    await this.#inFlight.getOrInsertComputed(recording.name, async () => this.#makeOnce(recording))
+    // Read and stored with no `await` between, so two pages asking at once share one run.
+    const run = this.#inFlight.get(recording.name) ?? this.#makeOnce(recording)
+    this.#inFlight.set(recording.name, run)
+    await run
   }
 
   async #makeOnce(recording: Recording): Promise<void> {

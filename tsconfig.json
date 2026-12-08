@@ -4,10 +4,7 @@
     "lib": [
       "es2025",
       "esnext.disposable",
-      "esnext.temporal",
       "esnext.error",
-      "esnext.collection",
-      "esnext.typedarrays",
       // `autoplay.ts` runs in the reader's browser.
       "dom",
       "dom.iterable"
