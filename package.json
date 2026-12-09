@@ -1,6 +1,6 @@
 {
   "name": "@atuin.sh/astro-vhs",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Astro plugin for rendering charmbracelet/vhs tapes",
   "keywords": [
     "astro",
