@@ -221,9 +221,11 @@ export class VhsConfig {
   vitePlugin(): Plugin {
     return {
       name: 'astro-vhs:dev-server',
-      config: () => ({
-        server: { fs: { allow: [this.assets.cacheDir] } },
-      }),
+      // Setting `allow` in `config` would drop Vite's default, the workspace root. The resolved
+      // list is matched as is, so Windows paths need forward slashes.
+      configResolved: ({ server }) => {
+        server.fs.allow.push(this.assets.cacheDir.replaceAll('\\', '/'))
+      },
       configureServer: (server) => {
         server.middlewares.use(this.assets.devMiddleware())
       },
